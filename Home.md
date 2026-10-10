@@ -1,0 +1,24 @@
+# bloodborne-runtime
+
+What runs Bloodborne (PS4, CUSA03173 1.09) outside a PS4: it loads the game's executable, provides
+the PS4 system libraries the game calls, and draws its graphics through Vulkan (MoltenVK on macOS)
+with a renderer derived from [shadPS4](https://github.com/shadps4-emu/shadPS4). It is built on
+[bbport](https://github.com/deadinside28/bloodborne_pc) by deadinside28, whose releases keep being
+merged here (now 0.5).
+
+**Players:** the app and its guides are in [bloodborne-mac](https://github.com/PabloVSouza/bloodborne-mac)
+([wiki](https://github.com/PabloVSouza/bloodborne-mac/wiki)).
+
+## Pages
+
+- [Building from source](Building-from-source): build, run, environment variables, developer tools.
+- [How it works](How-it-works): the translator, the runtime, the renderer.
+- [macOS performance](macOS-performance): what limits the game on Apple GPUs, and what was changed.
+- [Upstream notes](Upstream-notes): bbport's design notes and change logs.
+- [Credits and licenses](Credits-and-licenses)
+
+| Repository | |
+|---|---|
+| [bloodborne-recomp](https://github.com/PabloVSouza/bloodborne-recomp) | The recompiler and bbcpu (the `recomp/` submodule) |
+| **bloodborne-runtime** | Loads the game: the PS4 libraries, the renderer |
+| [bloodborne-mac](https://github.com/PabloVSouza/bloodborne-mac) | The macOS app |
