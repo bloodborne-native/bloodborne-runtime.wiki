@@ -3,6 +3,7 @@
 - [Building from source](Building-from-source)
 - [How it works](How-it-works)
 - [macOS performance](macOS-performance)
+- [Native renderer](Native-renderer)
 - [Upstream notes](Upstream-notes)
 - [Credits](Credits-and-licenses)
 
