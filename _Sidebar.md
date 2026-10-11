@@ -8,5 +8,5 @@
 
 **Other repositories**
 
-- [bloodborne-mac](https://github.com/PabloVSouza/bloodborne-mac) ([wiki](https://github.com/PabloVSouza/bloodborne-mac/wiki))
-- [bloodborne-recomp](https://github.com/PabloVSouza/bloodborne-recomp) ([wiki](https://github.com/PabloVSouza/bloodborne-recomp/wiki))
+- [bloodborne-mac](https://github.com/bloodborne-native/bloodborne-mac) ([wiki](https://github.com/bloodborne-native/bloodborne-mac/wiki))
+- [bloodborne-recomp](https://github.com/bloodborne-native/bloodborne-recomp) ([wiki](https://github.com/bloodborne-native/bloodborne-recomp/wiki))

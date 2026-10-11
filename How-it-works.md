@@ -7,7 +7,7 @@ the PS4 system functions the game calls, and translating its graphics to the Mac
 ## CPU: `bbcpu`, an x86-64 → arm64 translator
 
 The game's code has no source, so it is translated block by block into arm64 code while the game
-runs ([`recomp/src/cpu/`](https://github.com/PabloVSouza/bloodborne-recomp/tree/main/src/cpu)), with an interpreter as a fallback.
+runs ([`recomp/src/cpu/`](https://github.com/bloodborne-native/bloodborne-recomp/tree/main/src/cpu)), with an interpreter as a fallback.
 
 - Guest registers live in host registers.
 - CPU flags are only computed where something reads them.
@@ -15,11 +15,11 @@ runs ([`recomp/src/cpu/`](https://github.com/PabloVSouza/bloodborne-recomp/tree/
 - A fuzzer checks each translation against the interpreter.
 
 This is what lets the game run natively, without Rosetta 2. Details:
-[Native arm64](https://github.com/PabloVSouza/bloodborne-recomp/blob/main/docs/ARM64_NATIVE.md).
+[Native arm64](https://github.com/bloodborne-native/bloodborne-recomp/blob/main/docs/ARM64_NATIVE.md).
 
 ## System: the PS4 runtime
 
-The runtime ([`src/runtime_*.c`](https://github.com/PabloVSouza/bloodborne-runtime/tree/main/src)) implements the PS4 operating system functions the
+The runtime ([`src/runtime_*.c`](https://github.com/bloodborne-native/bloodborne-runtime/tree/main/src)) implements the PS4 operating system functions the
 game uses: memory, threads, files, audio, controllers and saves.
 
 ## Graphics: a shadPS4-derived renderer on Metal
@@ -37,14 +37,14 @@ On top of the game's own rendering, the port adds:
 ## The app
 
 `Bloodborne.app` contains the game program, its libraries, a bundled Python and bash for the
-start-up scripts, and the launcher ([`launcher/app`](https://github.com/PabloVSouza/bloodborne-mac/tree/main/launcher/app) in bloodborne-mac, Tauri with React). The
+start-up scripts, and the launcher ([`launcher/app`](https://github.com/bloodborne-native/bloodborne-mac/tree/main/launcher/app) in bloodborne-mac, Tauri with React). The
 launcher writes the settings and starts `run.sh`. `run.sh` checks the game folder, prepares
 patches and mods, and starts the game.
 
 ## Where it is going: native code
 
 Translating the game's code works, but costs CPU time, and every frame still goes through the PS4
-GPU's command format, shadPS4 and MoltenVK. The [recompilation](https://github.com/PabloVSouza/bloodborne-recomp/blob/main/docs/RECOMPILATION.md) work builds a
+GPU's command format, shadPS4 and MoltenVK. The [recompilation](https://github.com/bloodborne-native/bloodborne-recomp/blob/main/docs/RECOMPILATION.md) work builds a
 **recompiler**: a tool that runs on the player's Mac, reads their own `eboot.bin` and writes the
 game's functions out as C, compiled into a native library the game loads.
 
@@ -57,7 +57,7 @@ game's functions out as C, compiled into a native library the game loads.
 
 Only the recompiler and its tools are published, never the game's code.
 The goal is a native port: the engine's graphics drawing with Metal directly. Progress:
-[Recompilation status](https://github.com/PabloVSouza/bloodborne-recomp/wiki/Recompilation-status).
+[Recompilation status](https://github.com/bloodborne-native/bloodborne-recomp/wiki/Recompilation-status).
 
 ## Where it comes from
 
@@ -66,4 +66,4 @@ extensions, the upscalers and the patches) comes from
 [bbport](https://github.com/deadinside28/bloodborne_pc), the Linux port this project started from as
 a fork, and shadPS4. This project adds the macOS platform layer, the arm64 translator, the macOS
 app and the recompiler. Upstream's README is kept in
-[upstream/README.md](https://github.com/PabloVSouza/bloodborne-runtime/blob/main/docs/upstream/README.md).
+[upstream/README.md](https://github.com/bloodborne-native/bloodborne-runtime/blob/main/docs/upstream/README.md).

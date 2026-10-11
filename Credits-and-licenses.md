@@ -1,6 +1,6 @@
 # Credits and licenses
 
-This project is licensed under the **GNU GPL v2 or later** ([LICENSE](https://github.com/PabloVSouza/bloodborne-runtime/blob/main/LICENSE)), like the
+This project is licensed under the **GNU GPL v2 or later** ([LICENSE](https://github.com/bloodborne-native/bloodborne-runtime/blob/main/LICENSE)), like the
 project it is based on.
 
 ## Based on

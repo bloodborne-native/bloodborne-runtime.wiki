@@ -6,8 +6,8 @@ with a renderer derived from [shadPS4](https://github.com/shadps4-emu/shadPS4). 
 [bbport](https://github.com/deadinside28/bloodborne_pc) by deadinside28, whose releases keep being
 merged here (now 0.5).
 
-**Players:** the app and its guides are in [bloodborne-mac](https://github.com/PabloVSouza/bloodborne-mac)
-([wiki](https://github.com/PabloVSouza/bloodborne-mac/wiki)).
+**Players:** the app and its guides are in [bloodborne-mac](https://github.com/bloodborne-native/bloodborne-mac)
+([wiki](https://github.com/bloodborne-native/bloodborne-mac/wiki)).
 
 ## Pages
 
@@ -19,6 +19,6 @@ merged here (now 0.5).
 
 | Repository | |
 |---|---|
-| [bloodborne-recomp](https://github.com/PabloVSouza/bloodborne-recomp) | The recompiler and bbcpu (the `recomp/` submodule) |
+| [bloodborne-recomp](https://github.com/bloodborne-native/bloodborne-recomp) | The recompiler and bbcpu (the `recomp/` submodule) |
 | **bloodborne-runtime** | Loads the game: the PS4 libraries, the renderer |
-| [bloodborne-mac](https://github.com/PabloVSouza/bloodborne-mac) | The macOS app |
+| [bloodborne-mac](https://github.com/bloodborne-native/bloodborne-mac) | The macOS app |
