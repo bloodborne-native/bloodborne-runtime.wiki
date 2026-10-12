@@ -5,6 +5,7 @@
 - [macOS performance](macOS-performance)
 - [Native renderer](Native-renderer)
 - [Upstream notes](Upstream-notes)
+- [Renderer ports](Renderer-ports)
 - [Credits](Credits-and-licenses)
 
 **Other repositories**
