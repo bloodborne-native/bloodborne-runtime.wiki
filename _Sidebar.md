@@ -3,6 +3,7 @@
 - [Building from source](Building-from-source)
 - [How it works](How-it-works)
 - [macOS performance](macOS-performance)
+- [Opening-video stability](Stability)
 - [Native renderer](Native-renderer)
 - [Upstream notes](Upstream-notes)
 - [Renderer ports](Renderer-ports)

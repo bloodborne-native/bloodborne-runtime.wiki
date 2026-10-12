@@ -14,6 +14,7 @@ merged here (now 0.51).
 - [Building from source](Building-from-source): build, run, environment variables, developer tools.
 - [How it works](How-it-works): the translator, the runtime, the renderer.
 - [macOS performance](macOS-performance): what limits the game on Apple GPUs, and what was changed.
+- [Opening-video stability](Stability): release comparison and assertion inventory.
 - [Native renderer](Native-renderer): the plan for drawing with each platform's own GPU API, and
   what was measured.
 - [Upstream notes](Upstream-notes): bbport's design notes and change logs.
