@@ -24,7 +24,8 @@ merged here (now 0.51).
 |---|---|
 | [bloodborne-recomp](https://github.com/bloodborne-native/bloodborne-recomp) | The recompiler and bbcpu (the `recomp/` submodule) |
 | **bloodborne-runtime** | Loads the game: the PS4 libraries, the renderer |
-| [bloodborne-mac](https://github.com/bloodborne-native/bloodborne-mac) | The macOS app |
+| [bloodborne-launcher](https://github.com/bloodborne-native/bloodborne-launcher) | The independent launcher: profiles, saves and settings |
+| [bloodborne-mac](https://github.com/bloodborne-native/bloodborne-mac) | Packages the launcher as the macOS app |
 
 ## Latest stability check (2026-10-13)
 
