@@ -13,3 +13,5 @@
 
 - [bloodborne-mac](https://github.com/bloodborne-native/bloodborne-mac) ([wiki](https://github.com/bloodborne-native/bloodborne-mac/wiki))
 - [bloodborne-recomp](https://github.com/bloodborne-native/bloodborne-recomp) ([wiki](https://github.com/bloodborne-native/bloodborne-recomp/wiki))
+
+- [Local trophies](Trophies)
