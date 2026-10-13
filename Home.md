@@ -33,3 +33,6 @@ all observed as successful; one package check used an empty project cache. Packa
 gameplay passed a 90-second hold at 47.3 FPS and 22.9 ms p90. No fault, GPU assertion or
 invalid-mutex panic appeared. Historical faults remain on the watch list, and N4 remains
 paused. [Stability](Stability) records the excluded mixed-driver check and test limits.
+
+[App 0.6.0](https://github.com/bloodborne-native/bloodborne-mac/releases/tag/v0.6.0) is published with the new launcher, profiles/saves, changelog notices
+and accepted runtime fixes. Release CI passed; its Apple Silicon DMG is available.
