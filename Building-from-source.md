@@ -73,3 +73,7 @@ check `pgrep -x bb-probe` first. Never use the real save directory or capture th
 
 `bash build.sh --test` includes `slot-vector-test`: 50,000 stable entries, alignment, iteration,
 slot reuse and destruction. It needs no game or GPU device and also runs in Linux CI.
+
+`image-upload-hash-test` also runs in `build.sh --test` and Linux CI. It checks GPU-image
+preservation, real CPU writes, newer GPU buffer sources, independent mips and the hashing limit
+with synthetic data, without a game or GPU device.
