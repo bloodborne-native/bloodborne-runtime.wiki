@@ -77,3 +77,10 @@ slot reuse and destruction. It needs no game or GPU device and also runs in Linu
 `image-upload-hash-test` also runs in `build.sh --test` and Linux CI. It checks GPU-image
 preservation, real CPU writes, newer GPU buffer sources, independent mips and the hashing limit
 with synthetic data, without a game or GPU device.
+
+## Counted Metal trace frames
+
+`python3 tools/mst_passes.py TRACE --complete-frames` normalizes to recorded frames with
+presentation commands, excluding boundary frames and checking assignments. The optional numeric
+FPS argument retains the older estimated normalization. Six synthetic frame-selection tests run
+with `python3 -m unittest discover -s tests -p test_mst_frames.py` (also in normal test discovery).
