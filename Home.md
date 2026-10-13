@@ -25,3 +25,11 @@ merged here (now 0.51).
 | [bloodborne-recomp](https://github.com/bloodborne-native/bloodborne-recomp) | The recompiler and bbcpu (the `recomp/` submodule) |
 | **bloodborne-runtime** | Loads the game: the PS4 libraries, the renderer |
 | [bloodborne-mac](https://github.com/bloodborne-native/bloodborne-mac) | The macOS app |
+
+## Latest stability check (2026-10-13)
+
+Five further isolated openings and two self-contained downloaded-package openings completed,
+all observed as successful; one package check used an empty project cache. Packaged copied-save
+gameplay passed a 90-second hold at 47.3 FPS and 22.9 ms p90. No fault, GPU assertion or
+invalid-mutex panic appeared. Historical faults remain on the watch list, and N4 remains
+paused. [Stability](Stability) records the excluded mixed-driver check and test limits.
