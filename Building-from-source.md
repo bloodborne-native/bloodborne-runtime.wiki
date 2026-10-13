@@ -84,3 +84,7 @@ with synthetic data, without a game or GPU device.
 presentation commands, excluding boundary frames and checking assignments. The optional numeric
 FPS argument retains the older estimated normalization. Six synthetic frame-selection tests run
 with `python3 -m unittest discover -s tests -p test_mst_frames.py` (also in normal test discovery).
+
+Isolated game tests default to English (`BB_LANGUAGE=1 BB_UI_LANGUAGE=en`), as do launcher
+and overlay acceptance tests. Explicit arguments can override the game language for a
+maintainer-requested language investigation.
