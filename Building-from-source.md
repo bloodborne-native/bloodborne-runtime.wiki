@@ -68,3 +68,8 @@ new-save opening with `tools/test_opening_video.sh NAME`. The latter creates a f
 directory, navigates setup with one Up press for Next, and reports whether playback completed.
 `VIDEO_GRAB=1` captures the game's frame at character creation. Tell the user before batches;
 check `pgrep -x bb-probe` first. Never use the real save directory or capture the user's screen.
+
+## Stable storage test
+
+`bash build.sh --test` includes `slot-vector-test`: 50,000 stable entries, alignment, iteration,
+slot reuse and destruction. It needs no game or GPU device and also runs in Linux CI.
