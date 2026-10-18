@@ -44,6 +44,7 @@ invalid-mutex panic appeared. Historical faults remain on the watch list, and N4
 paused. [Stability](Stability) records the excluded mixed-driver check and test limits.
 
 [App 0.7.0](https://github.com/bloodborne-native/bloodborne-mac/releases/tag/v0.7.0) fixes the stretched
-geometry (vertex explosions) and missing walls after playing for a while, and adds local trophy
+geometry (vertex explosions), missing walls, black sky and objects popping in after playing
+for a while, and adds local trophy
 tracking to the launcher. [App 0.6.0](https://github.com/bloodborne-native/bloodborne-mac/releases/tag/v0.6.0)
 introduced the launcher, profiles/saves and changelog notices.
