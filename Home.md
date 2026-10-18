@@ -27,7 +27,15 @@ merged here (now 0.51).
 | [bloodborne-launcher](https://github.com/bloodborne-native/bloodborne-launcher) | The independent launcher: profiles, saves and settings |
 | [bloodborne-mac](https://github.com/bloodborne-native/bloodborne-mac) | Packages the launcher as the macOS app |
 
-## Latest stability check (2026-10-13)
+## Stretched geometry fixed (2026-10-18)
+
+The stretching/vertex explosion and missing walls after visiting several areas were MoltenVK
+drawing data from past 4 GiB in the imported guest memory pool. Bindings from 3 GiB now use a
+second import of the pool's upper part, so no offset reaches 4 GiB (`BB_POOL_SPLIT=0`: off).
+On the Iosefka's Clinic route the split stayed clean and the same build without it stretched.
+[Stability](Stability#stretching-the-cause-and-the-fix-2026-10-18) has the evidence.
+
+## Stability check (2026-10-13)
 
 Five further isolated openings and two self-contained downloaded-package openings completed,
 all observed as successful; one package check used an empty project cache. Packaged copied-save
@@ -35,5 +43,7 @@ gameplay passed a 90-second hold at 47.3 FPS and 22.9 ms p90. No fault, GPU asse
 invalid-mutex panic appeared. Historical faults remain on the watch list, and N4 remains
 paused. [Stability](Stability) records the excluded mixed-driver check and test limits.
 
-[App 0.6.0](https://github.com/bloodborne-native/bloodborne-mac/releases/tag/v0.6.0) is published with the new launcher, profiles/saves, changelog notices
-and accepted runtime fixes. Release CI passed; its Apple Silicon DMG is available.
+[App 0.7.0](https://github.com/bloodborne-native/bloodborne-mac/releases/tag/v0.7.0) fixes the stretched
+geometry (vertex explosions) and missing walls after playing for a while, and adds local trophy
+tracking to the launcher. [App 0.6.0](https://github.com/bloodborne-native/bloodborne-mac/releases/tag/v0.6.0)
+introduced the launcher, profiles/saves and changelog notices.
