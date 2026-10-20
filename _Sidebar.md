@@ -1,17 +1,19 @@
 [Home](Home)
 
-- [Building from source](Building-from-source)
-- [How it works](How-it-works)
-- [macOS performance](macOS-performance)
-- [Opening-video stability](Stability)
-- [Native renderer](Native-renderer)
-- [Upstream notes](Upstream-notes)
-- [Renderer ports](Renderer-ports)
-- [Credits](Credits-and-licenses)
+**Documentation**
 
-**Other repositories**
+- [Architecture](Architecture)
+- [Building, running and testing](Building)
+- [Performance](Performance)
+- [Stability](Stability)
+- [Native renderer](Native-renderer)
+- [Local trophies](Trophies)
+- [Upstream](Upstream)
+- [Credits and licenses](Credits-and-licenses)
+
+**Repositories**
 
 - [bloodborne-mac](https://github.com/bloodborne-native/bloodborne-mac) ([wiki](https://github.com/bloodborne-native/bloodborne-mac/wiki))
+- [bloodborne-runtime](https://github.com/bloodborne-native/bloodborne-runtime) ([wiki](https://github.com/bloodborne-native/bloodborne-runtime/wiki))
 - [bloodborne-recomp](https://github.com/bloodborne-native/bloodborne-recomp) ([wiki](https://github.com/bloodborne-native/bloodborne-recomp/wiki))
-
-- [Local trophies](Trophies)
+- [bloodborne-launcher](https://github.com/bloodborne-native/bloodborne-launcher) ([wiki](https://github.com/bloodborne-native/bloodborne-launcher/wiki))
