@@ -89,7 +89,7 @@ advance the renderer migration.
 | N2 · shaders ahead of time | 0% `░░░░░░░░░░░░░░░░░░░░` | Inventory shader variants |
 | N3 · textures as objects | 0% `░░░░░░░░░░░░░░░░░░░░` | Trace texture creation sites |
 | N4 · backend interface | 10% `██░░░░░░░░░░░░░░░░░░` | Paused: opening-video stability |
-| N5 · Metal backend | 0% `░░░░░░░░░░░░░░░░░░░░` | Implement the interface after N4 |
+| N5 · Metal backend | 35% `███████░░░░░░░░░░░░░` | The frame draws through Metal (`BB_METAL_FRAME=1`); next: resources in Metal |
 | N6 · engine render boundary | 0% `░░░░░░░░░░░░░░░░░░░░` | Map engine calls after R4 |
 
 N1 decisions:
@@ -399,6 +399,55 @@ before this first code slice, and [the slice's Linux build passed at `16555ad`](
 
 Recording migration has not begun: 59 legacy lambda source sites remain and no escape opcode
 has been introduced. The remaining count must reach zero before N5.
+
+### Adapting the Wooloomooloo2 Metal renderer (2026-10-20)
+
+[Wooloomooloo2/bloodborne_mac_port](https://github.com/Wooloomooloo2/bloodborne_mac_port)
+(GPL-2.0-or-later) replaced MoltenVK with its own Metal renderer in its 0.5 releases, partly
+from [Huax-1839/bloodborne-macos](https://github.com/Huax-1839/bloodborne-macos). It reports
+1440p native at 82.0 FPS against 69.5 on MoltenVK (M4 Max). Its renderer is Metal only, so it is
+not merged; its backend pieces are adapted into ours where they fit the multiplatform design
+(one shared core, an adapter per graphics API). MoltenVK stays the default renderer and the
+fallback.
+
+Taken so far (from `0b50589`): the SPIR-V to MSL compiler (SPIRV-Cross, direct buffer, texture
+and sampler slots, no argument buffers), its shader rewrites (rect lists as two triangles,
+tessellation as compute kernels plus Metal's tessellator, geometry shaders as kernels), the
+Metal pipeline-state cache with a binary archive kept between sessions, and the Vulkan-to-Metal
+format and state tables: 28 files in `video_core/renderer_metal/`, built on macOS only.
+
+**Vocabulary.** As in the fork, the pipeline keys (`vk_pipeline_key.h`) keep Vulkan's enum values
+as plain data, shared by both backends; no Vulkan handle, instance or scheduler is in them. The
+blend rules (`AttachmentBlendState`) are shared. This narrows the N4 contract's rule that the core
+sees no `vk::` types: enums as data are allowed, handles and calls are not.
+
+**Shadow check.** `BB_METAL_SHADOW=1` builds every pipeline the Vulkan path creates as Metal
+pipeline states too, from the same key and SPIR-V (`mtl_shadow`), and logs the totals and each
+failure. Nothing is drawn with them. A 60-second copied-save run (Hunter's Dream, 1080p, FSR,
+with the cache warm-up) built 465 graphics pipelines (15 rect lists, 17 tessellated, no geometry
+shaders met) and 35 compute pipelines, with 0 failures, at 57.6 FPS.
+
+**The frame through Metal** (from the fork's `78b59f5`, the last version of its layer approach):
+`mtl_vk_layer` replaces the command-buffer and submission functions in vulkan.hpp's dispatcher,
+so the renderer above it is unchanged and Linux keeps real Vulkan. For a command buffer the Metal
+path owns, `mtl_frame` encodes Metal itself: render passes, draws (rect lists as the rewritten
+triangles, tessellated draws through Metal's tessellator), dispatches, copies, clears and blits,
+with push descriptors bound to the shaders' slots. Every other command buffer goes to MoltenVK.
+`BB_METAL_PRESENT=1` owns only the present pass; `BB_METAL_FRAME=1` owns every command buffer.
+Resources are still MoltenVK's (images, buffers, memory), reached through `VK_EXT_metal_objects`,
+and the commands go on MoltenVK's own queue. The shadow (`mtl_shadow.mm`) now builds the game's
+pipelines through `PipelineFactory`, keeps them by Vulkan pipeline handle for the frame path, and
+translates the host passes' pipelines from their Vulkan create infos.
+
+Two alternating 60-second pairs at the same place (Hunter's Dream, copied save, 1080p with FSR
+Balanced, M3 Pro): MoltenVK 58.0 and 58.1 FPS (p90 20.4 and 18.9 ms), the Metal frame path 65.5
+and 61.7 FPS (p90 16.3 and 17.6 ms). Stage-B recording cost rose slightly: 5.18 and 5.06 µs per
+draw on MoltenVK against 5.59 and 5.27 on Metal. All four runs completed without faults; the frame
+path logged 0 draws without a Metal pipeline and 0 unsupported commands, and a frame capture
+showed the same picture. The FPS counter's big size names the renderer (Metal, MoltenVK, Vulkan).
+
+Next: resources created in Metal (images, buffers, the guest-memory pool), then MoltenVK can be
+left out on macOS; each step behind a switch and measured against MoltenVK on our build.
 
 ### Upstream bbport merges
 

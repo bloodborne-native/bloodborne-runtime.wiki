@@ -1,8 +1,9 @@
 # bloodborne-runtime
 
 What runs Bloodborne (PS4, CUSA03173 1.09) outside a PS4: it loads the game's executable, provides
-the PS4 system libraries the game calls, and draws its graphics through Vulkan (MoltenVK on macOS)
-with a renderer derived from [shadPS4](https://github.com/shadps4-emu/shadPS4). It is built on
+the PS4 system libraries the game calls, and draws its graphics through Vulkan (MoltenVK on macOS,
+or experimentally its own Metal encoding: [Native renderer](Native-renderer)) with a renderer
+derived from [shadPS4](https://github.com/shadps4-emu/shadPS4). It is built on
 [bbport](https://github.com/deadinside28/bloodborne_pc) by deadinside28, whose releases keep being
 merged here (now 0.51).
 
