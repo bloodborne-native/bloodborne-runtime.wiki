@@ -7,6 +7,7 @@
 - [Performance](Performance)
 - [Stability](Stability)
 - [Native renderer](Native-renderer)
+- [Render adapter](Render-adapter)
 - [Local trophies](Trophies)
 - [Upstream](Upstream)
 - [Credits and licenses](Credits-and-licenses)
