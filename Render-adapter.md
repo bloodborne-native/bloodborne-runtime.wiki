@@ -400,6 +400,39 @@ FSR 3.1). Their code is taken where it fits and credited in the commit that brin
   accesses in those terms instead of Vulkan layouts and stages (the present-frame dumps, a
   diagnostic, still name theirs). Measured: MetalFX 30.1 ms median, TAA 31.7, FSR 3.1 35.7
   (29.9–30.1, 31.5 and 35.2–35.6 before), no faults, frames correct.
+- **M2, clears and copy regions:** colour clears carry their value as the adapter's
+  `ClearColor` (32-bit words), deferred clears included; the copy shader's copies, the
+  rasterizer's buffer copies and the tiling downloads pass the adapter's regions. Measured (new
+  build second): 4.15 µs per draw against 4.22, 25.9 ms median both, the frame correct.
+- **M2, the backends' own presenters and upscalers:** the presenter and the temporal upscaler
+  stay the Vulkan backend's: their passes are tied to vendor libraries that exist only there
+  (FidelityFX on Vulkan, FSR 4, DLSS) and to their submissions. The Metal backend gets its own
+  (step 4), with MetalFX and FSR 4.1.1 on Metal; TAA and the sharpening and merge passes, whose
+  shaders both use, are dispatched by each. The command stream (step 1) covers the code both
+  backends run.
+- **M2, image transitions:** the recorder transitions images the device made by declared
+  access (`TransitImage`, from the barrier state the backend keeps for each image); the access
+  mapping is shared with the runtime's. Object motion's target uses it. Measured: MetalFX 30.1
+  ms median, FSR 3.1 35.7, object motion active, frames correct.
+- **M2, queries and fills:** occlusion query pools are device objects
+  (`CreateOcclusionQueries`); the recorder begins, ends and resets queries, copies their
+  counts into buffers and fills buffers. The translation of the game's occlusion queries uses
+  them. It needs `BB_OCCLUSION_QUERIES=1` and guest memory used in place (Linux), so on the Mac
+  this is built, not run. Measured (new build second): 4.13 µs per draw against 4.30, frame
+  correct.
+- **M2, timestamps:** timestamp query pools are device objects too (`CreateTimestampQueries`,
+  `ResetQueries` and `ReadQueryResults` from the CPU; the timestamp bits and period are
+  capabilities), and the recorder writes timestamps. The game's GPU clock reads and the GPU
+  profile (`BB_GPU_PROFILE=1`) use them. The profile reports on MoltenVK's recording (13
+  reports in 75 s); on the Metal path it reports nothing, as before. The game took no GPU
+  clock reads in the test scene.
+- **M2, draw state:** the draw state (viewports, scissors, depth, stencil, culling, depth bias,
+  blend constants, write masks) is the adapter's `DrawState` (`renderer_backend/draw_state.h`):
+  tracked with its changes, set through `CommandRecorder::GetDrawState` and recorded with
+  `CommitDrawState`; the Vulkan backend's `DynamicState` adds the commit as dynamic state. The
+  rasterizer uses the recorder for it. Measured, new build first: 4.24 µs per draw against
+  4.23, 26.1 ms median both (a base-first pair read 4.60 against 4.07, with that new run's
+  frame rate low throughout; the reversed pair did not repeat it).
 
 ## Decisions
 
