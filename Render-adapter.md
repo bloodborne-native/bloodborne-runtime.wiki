@@ -433,6 +433,25 @@ FSR 3.1). Their code is taken where it fits and credited in the commit that brin
   rasterizer uses the recorder for it. Measured, new build first: 4.24 µs per draw against
   4.23, 26.1 ms median both (a base-first pair read 4.60 against 4.07, with that new run's
   frame rate low throughout; the reversed pair did not repeat it).
+- **M2, transfers:** `renderer_backend/transfers.h` is the adapter's transfers and declared
+  uses on the caches' objects (buffer and image copies, uploads and downloads, fills and
+  updates, clears with their deferral, image and buffer accesses, barrier flushes, the staging
+  pool). The Vulkan `Runtime` implements it (`final`: calls through it stay direct); the
+  texture cache, its images, the tile manager and the buffer cache hold the interface. Measured,
+  new build first: 4.11 µs per draw against 4.17 (a base-first pair read 4.61 against 4.18
+  again; reversed, nothing), the frame correct. The rasterizer holds the interface too
+  (virtual calls on the draw path, its accesses per bound image): 4.34 µs per draw against
+  4.58, 26.5 ms median both, new build second. It still makes the Vulkan backend's upscaler
+  parts with the Vulkan runtime.
+- **M2, ticks:** the device reports the last tick known complete (`CompletedTick`), asks the GPU
+  (`RefreshTicks`) and waits with a timeout (`WaitFor`: complete, timed out or device lost). The
+  rasterizer (its GPU signal thread, labels, idle flushes, the residency set's ticks) and the
+  buffer cache's write checks use the device instead of the scheduler's semaphore. Measured in
+  three pairs (base first, reversed, base first): 4.29/4.28/4.17 µs per draw against
+  4.19/4.14/4.10, median 26.7/26.2/26.4 ms against 26.2/26.0/25.9 (about 1.5%). No call on the
+  draw path changed (the tick reads are now virtual calls of a few a frame to a few thousand).
+  Measured against M1 (`4ca9561`), M2 so far costs nothing: median 26.3 against 26.4 ms (M1
+  first) and 26.0 against 26.1 (reversed), 4.22 against 4.25 µs per draw reversed.
 
 ## Decisions
 
