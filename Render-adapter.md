@@ -1,6 +1,8 @@
 # Render adapter (N4, restarted)
 
-**State:** approved on 2026-10-22. A0 to A3 are done; A4 (the rasterizer) is next.
+**State:** approved on 2026-10-22. A0 to A3 are done; A4 (the rasterizer) is in progress
+(access declarations, bindings, dynamic state and render-pass targets done; draws and
+dispatches as adapter commands next).
 The decisions are at the end.
 
 The render adapter is the project's own GPU interface. The renderer asks it for resources,
@@ -218,6 +220,38 @@ FSR 3.1). Their code is taken where it fits and credited in the commit that brin
   access declarations come with A4. Validation was clean; frames grabbed on Metal and MoltenVK
   were correct; alternating Metal pairs 36.7 and 35.6 FPS against 35.9 and 36.3, recording
   4.3–4.6 µs per draw against 4.5–4.9.
+
+- **A4, access declarations:** the rasterizer declares how a draw or dispatch uses each image
+  (`ImageAccess`: sampled, storage, sampled while a target, color target with or without
+  feedback, depth target written, read-only, or with stencil written) and buffer range
+  (`BufferAccess`: graphics or compute, read or read-write; transfer write); `Runtime` maps them
+  to the same layouts, stages and accesses as before, with the image's depth and stencil and the
+  device's feedback-loop support. The rasterizer no longer names a layout, stage or access mask
+  for its transitions (its descriptor writes still give `eGeneral` until the bindings move).
+  Validation was clean; frames on Metal and MoltenVK correct; three alternating Metal pairs
+  35.1, 35.7, 35.3 FPS against 34.8, 34.1, 35.5, recording 4.2–4.5 µs per draw against 4.2–5.2.
+
+- **A4, bindings:** the rasterizer binds through the adapter's flat slots
+  (`renderer_backend/binding.h`: `SlotWrite` with a slot, a count, a kind and its elements;
+  `BufferBinding`, `ImageBinding`), not Vulkan descriptor writes. The bindings share the layout
+  of Vulkan's descriptor infos (checked at compile time), so the Vulkan backend reads them in
+  place; it converts each write straight into the recording chunk
+  (`Scheduler::AllocateRecordData`). A first version converted into a temporary array and then
+  copied it: about 4% slower in three alternating Metal pairs. Without that copy: 33.4, 33.6,
+  34.6 FPS against 34.0, 35.5, 33.5, recording 4.2–4.7 µs per draw against 4.3–4.6. Validation
+  clean; the frame correct.
+
+- **A4, dynamic state:** viewports, scissors (`Rect2D`), depth compare, stencil operations,
+  cull mode, winding and color write masks are set in the adapter's vocabulary
+  (`renderer_backend/pass.h`, laid out like Vulkan's where it matters); the Vulkan scheduler
+  converts them when it records. Three alternating Metal pairs: 36.6, 38.0, 38.0 FPS against
+  37.2, 37.8, 38.5; recording 4.3–5.3 µs per draw against 4.1–4.2, inside the 5.6 µs budget.
+- **A4, render-pass targets:** `RenderAttachment` and `RenderState` are the adapter's (the
+  backend's view and its own layout of the image; a target with a clear takes it as its load
+  action); the scheduler converts them when it begins a pass. Measured alone on a quieter Mac:
+  38.5 FPS against 38.4, recording 4.1 µs per draw against 4.2. (Measured together with the
+  dynamic state earlier, the slice looked about 3% slower in six pairs; the cost did not
+  reproduce once the Mac's background load dropped.)
 
 ## Decisions
 
