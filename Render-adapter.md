@@ -9,8 +9,8 @@ committed in Metal. MoltenVK still holds the device, the queue and the resources
 ends its (empty) command buffers, and FSR 3.1's library and DLSS record through it. M3 is done:
 the upscaler is off by default, and the Metal renderer offers MetalFX only (decision 5). MetalFX
 itself still runs through the MoltenVK-era bridge (`vk_metalfx`); a Metal-native MetalFX is a
-later plan. M4 is in progress: step 1, Metal by default on Apple Silicon, is done; next is the
-inventory of the calls still reaching MoltenVK.
+later plan. M4 is in progress: step 1, Metal by default on Apple Silicon, and step 2, the
+inventory of the calls still reaching MoltenVK, are done; step 3 replaces them.
 The decisions are at the end.
 
 The render adapter is the project's own GPU interface. The renderer asks it for resources,
@@ -661,6 +661,78 @@ FSR 3.1). Their code is taken where it fits and credited in the commit that brin
   `renderer` defaults to `metal` and passes `BB_METAL_FRAME=0` for MoltenVK; the in-game menu's
   launcher options follow. Checked: with nothing set the game runs the Metal frame (38.9 FPS at
   the test save's place), with `BB_METAL_FRAME=0` MoltenVK (30.3 FPS).
+- **M4 step 2, the inventory:** `BB_METAL_INVENTORY=1` wraps every Vulkan function the dispatcher
+  loaded (314 on macOS; the list is `tools/vk_inventory_list.py`'s, from vulkan.hpp) below the
+  layer's hooks and reports the calls that reach the driver, per second and since the start.
+  Functions libraries look up for themselves (`vkGetDeviceProcAddr`) are not counted. With the
+  Metal frame, standing in the level at the test save's place, 37 functions reach MoltenVK in a
+  run; per second only 7: `vkGetBufferDeviceAddress` 882,223 (the Metal frame resolves a bound
+  buffer's `MTLBuffer` and offset through MoltenVK on every use), `vkGetSemaphoreCounterValue`
+  31,501 and `vkWaitSemaphores` 324 (the ticks), `vkBeginCommandBuffer` and `vkEndCommandBuffer`
+  727 each, `vkGetPhysicalDeviceMemoryProperties2` 39 (the memory report). The rest is creation:
+  image views (2,698) with their memory requirements and format queries (about 2,430 each), 429
+  descriptor set and pipeline layouts, object names (5,660), samplers, shader modules, command
+  pools and buffers, semaphores, fences, the device and its queries.
+- **M4 step 3, bound buffers:** the device registers each buffer it makes with the Metal frame
+  (`MetalLayer::BufferMade`: its MTLBuffer and offset, asked of MoltenVK once) and drops it in
+  the buffer's deferred release, right before the VkBuffer is destroyed (`BufferGone`); binding a
+  registered buffer reads the record (a per-thread last-buffer cache, then a shared map) instead
+  of two MoltenVK calls. Buffers the device did not make still ask MoltenVK. Measured (new
+  second): `vkGetBufferDeviceAddress` from 897,091 calls a second to none, 39.4 against 39.0 FPS,
+  4.16–4.44 against 4.21–4.29 µs per draw; Metal API validation: no object destroyed while still
+  required; frame correct. Validation also reports two older problems, already in the M2
+  validation run: pipelines with a depth or stencil format used in passes without that
+  attachment, and one compute shader reading 32 bytes from a 28-byte buffer.
+- **M4 step 3, ticks and the memory report:** with the Metal frame a timeline semaphore keeps its
+  MTLSharedEvent (`MetalLayer::SemaphoreEvent`; every signal reaches it, from Metal submissions
+  and from MoltenVK's): `Semaphore::Refresh` reads `signaledValue`, and `Semaphore::Wait`, the
+  device's timed `WaitFor` and the presenter's `WaitRendered` wait through an
+  `MTLSharedEventListener` (a log line if a wait passes 10 s). The device's memory report reads
+  the Metal device's `currentAllocatedSize` and `recommendedMaxWorkingSetSize`, which is what
+  MoltenVK's VK_EXT_memory_budget reports: 7,490 MiB of 13,639 both ways in the test (printed
+  once). Measured (new second): `vkGetSemaphoreCounterValue` from 32,023 calls a second to none,
+  `vkWaitSemaphores` from 349 to none, the memory query from 39 to none; 39.1 against 39.0 and
+  38.9 against 39.0 FPS in the two pairs; no wait reached 10 s. Per second only
+  `vkBeginCommandBuffer` and `vkEndCommandBuffer` still reach MoltenVK.
+- **M4 step 3, command buffers:** with the Metal frame, command pools and command buffers are the
+  layer's own handles (like the Metal-only pipelines): `vkCreateCommandPool` and
+  `vkAllocateCommandBuffers` make placeholders, begin makes the Metal encoding state, reset,
+  free and the pool's reset or destruction drop it, object names for them are not passed on, and
+  a submission that falls back to MoltenVK (a fence) gets its waits, signals and fence without
+  them, after their Metal work is committed. The query commands (opt-in occlusion queries,
+  timestamps) are taken by the layer as no-ops, so no placeholder reaches MoltenVK. Measured (new
+  second): no call reaches MoltenVK per second any more; 39.1 against 38.8 FPS, 4.20–4.49
+  against 4.28–4.48 µs per draw (skipping only begin and end measured slower in M2; this does
+  not); Metal API validation: nothing destroyed while still required; frame correct. What still
+  reaches MoltenVK is made once: image views (2,697 in the test) with their memory requirements
+  and format queries, object names (5,601), 429 descriptor set and pipeline layouts, buffer
+  addresses at creation (111), samplers, shader modules, and the device with its queries.
+- **M4 step 3, objects made once:** with the Metal frame samplers (the frame makes the MTLSampler
+  from the create info), shader modules made directly (their SPIR-V goes to the Metal builder),
+  pipeline layouts and descriptor set layouts are the layer's own handles too, destroyed by the
+  layer; descriptor sets are never allocated (MoltenVK has push descriptors). Object names stop at
+  the layer: they only labelled MoltenVK's objects. Measured (new second): 39.2 FPS both, 4.15–4.35
+  against 4.16–4.47 µs per draw; Metal API validation: nothing destroyed while still required;
+  frame correct. Left reaching MoltenVK in a run: image views (2,514) with their memory and format
+  queries (about 2,290 each), buffer addresses at creation (99), and the device with its queries.
+- **M4 step 3, resources made in Metal:** with the Metal frame `run.sh` now also sets
+  `BB_GFX_BACKEND=metal` (M1's resources: buffers and images made in Metal and imported into
+  MoltenVK), and the device keeps `SupportedSampleCounts`' answers per format, type, usage and
+  flags (the texture cache asks for every image). Measured (new second; base with
+  `BB_GFX_BACKEND=vulkan`): 39.3 against 39.0 FPS, 4.12–4.35 against 4.19–4.60 µs per draw; the
+  format queries from 2,427 to 25; Metal API validation: nothing destroyed while still required;
+  frame correct. Of the images, 526 were made in Metal and 1,912 still by MoltenVK (VMA): the
+  block-compressed ones, made viewable as uncompressed formats, and 3D images viewed as 2D
+  slices, which M1 leaves to MoltenVK. Metal cannot view a compressed texture as uncompressed;
+  the device logs each kind of such view the game makes ("Image views: uncompressed view").
+- **M4, the Metal-made image leak (fixed):** the device frees images through `~UniqueImage`,
+  which destroyed only the VkImage; `Destroy`, which also gives up the Metal texture of an image
+  made in Metal (M1), was not called there. Every such image the texture cache freed kept its
+  texture; since resources are made in Metal by default with the Metal frame, that was every one.
+  The destructor now does what `Destroy` does. Measured at the test save's place after loading:
+  526 live backend textures (795 MiB, every one made) against 336 (647 MiB), and 9,101 against
+  8,882 MiB on the Metal device. The memory line every few seconds now also prints the Metal
+  device's allocation and the backend's live textures ("Memory: Metal").
 
 ## Decisions
 
