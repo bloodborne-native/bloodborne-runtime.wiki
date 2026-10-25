@@ -9,8 +9,11 @@ committed in Metal. MoltenVK still holds the device, the queue and the resources
 ends its (empty) command buffers, and FSR 3.1's library and DLSS record through it. M3 is done:
 the upscaler is off by default, and the Metal renderer offers MetalFX only (decision 5). MetalFX
 itself still runs through the MoltenVK-era bridge (`vk_metalfx`); a Metal-native MetalFX is a
-later plan. M4 is in progress: step 1, Metal by default on Apple Silicon, and step 2, the
-inventory of the calls still reaching MoltenVK, are done; step 3 replaces them.
+later plan. M4 is in progress: step 1, Metal by default on Apple Silicon, step 2, the inventory
+of the calls still reaching MoltenVK, and step 3, replacing them, are done: nothing per frame
+and no resource, view, pipeline, shader or command buffer reaches MoltenVK. Step 4, the Metal
+device without MoltenVK, is next: the Metal backend answers the remaining entry points
+(decision 6).
 The decisions are at the end.
 
 The render adapter is the project's own GPU interface. The renderer asks it for resources,
@@ -733,6 +736,62 @@ FSR 3.1). Their code is taken where it fits and credited in the commit that brin
   526 live backend textures (795 MiB, every one made) against 336 (647 MiB), and 9,101 against
   8,882 MiB on the Metal device. The memory line every few seconds now also prints the Metal
   device's allocation and the backend's live textures ("Memory: Metal").
+- **M4 step 3, images only in Metal:** with the Metal frame an image the backend can make exactly
+  in Metal is no longer imported into MoltenVK: the device keeps the texture under a placeholder
+  VkImage (`MetalLayer::MetalOnlyImage`), the residency set takes the texture itself, and the
+  image is destroyed without MoltenVK. `vkCreateImageView` of such an image makes the view in
+  Metal (`MetalFrame::MakeView`: the view's format, or the stencil plane of a depth-stencil
+  texture; its type, levels and layers; the component mapping composed with the format's
+  swizzle) under a placeholder view. Block-compressed images now qualify (made without shader
+  writes; no uncompressed view of one was seen). The device registers its MoltenVK images' textures
+  with the Metal frame once (they were exported on every copy, clear and blit). Left to MoltenVK:
+  3D images viewed as 2D slices and formats Metal has no exact twin of. Measured (new second):
+  2,247 textures made by the Metal backend (447 before); image views reaching MoltenVK from
+  2,697 to 3 and image memory queries from 1,912 to 2 in a run; 39.1 against 38.2 FPS,
+  4.13–4.18 against 4.10–4.33 µs per draw; the Metal device 8,878 against 9,007 MiB; MetalFX
+  Balanced 33.8 FPS; Metal API validation: nothing destroyed while still required, no view Metal
+  could not make; frames correct.
+- **M4 step 3, buffers only in Metal:** with the Metal frame a buffer the backend makes in Metal is
+  no longer imported into MoltenVK: the device keeps the MTLBuffer under a placeholder VkBuffer
+  (`MetalLayer::MetalOnlyBuffer`, registered with the Metal frame at offset 0), its device address
+  is the MTLBuffer's `gpuAddress` (the frame keeps it resident for shaders that reach it by
+  address), the residency set takes the buffer itself, and it is destroyed without MoltenVK.
+  Measured: buffers made by MoltenVK from 34 to 3 in a run (the guest memory pool and two of the
+  upscaler's), address queries from 99 to 6; 39.1 against 39.5 FPS new second and 38.8 against
+  38.5 new first (median 25.3 ms both, then 25.5 against 25.7); Metal API validation: nothing
+  destroyed while still required; frame correct.
+- **M4 step 3, the guest memory in Metal:** with the Metal frame the game's memory (the pool's two
+  windows, 3,584 and 3,520 MiB) is used in place by Metal alone (`MetalResources::WrapHostMemory`:
+  `newBufferWithBytesNoCopy`, as MoltenVK does for VK_EXT_external_memory_host) under a
+  placeholder VkBuffer, its device address the MTLBuffer's, kept resident. Measured (new second):
+  39.3 FPS both, 4.02–4.31 against 4.11–4.26 µs per draw; Metal API validation: nothing destroyed
+  while still required; frame correct. What still reaches MoltenVK is made once at start: the
+  device and its queries, its queue, 4 semaphores and 3 fences, a descriptor pool nothing uses,
+  one buffer of the guest-memory check, and 3D images viewed as 2D slices.
+- **M4 step 4, the plan: the Metal device without Vulkan.** What still needs MoltenVK is that the
+  shared renderer is built from a Vulkan `Instance`: the scheduler (`Scheduler(instance)`, its
+  command pools, submissions and timeline semaphore), the transfers (`Runtime(instance, ...)`),
+  the rasterizer and the swapchain take it, and the presenter holds it. Their queries are few:
+  most of the 88 `Instance` queries in the tree are in the Vulkan backend's own files (the device,
+  upscalers, pipelines, swapchain, resources), which stay Vulkan's. The steps, each measured:
+  (a) the scheduler's Vulkan parts (command pools and buffers, submission, the tick semaphore)
+  behind the device's command stream, so the scheduler keeps only ordering, ticks and pending
+  operations; (b) the transfers, rasterizer and presenter built from the device alone; (c) a
+  native Metal `Device` (`renderer_metal/`) from what the layer and the Metal frame do today:
+  resources, views, samplers, shaders and pipelines, the Metal recorder, transfers, ticks as
+  shared events, capabilities from the MTLDevice, the Metal swapchain; (d) the macOS build without
+  Vulkan, MoltenVK and `mtl_vk_layer`, the Vulkan backend still built for Linux and Windows.
+- **M4 step 4, the steps under decision 6:** (4.1) a comparison mode: at start the Metal backend's
+  own answers to the startup queries (the feature and property chains `Instance::CreateDevice`
+  reads, about 80 feature fields and the limits it uses; the extensions; format properties for
+  every guest surface and depth format; memory and queue families; image format queries) are
+  computed next to MoltenVK's and every difference is logged, MoltenVK's still in use; (4.2) the
+  Metal answers in use once the comparison is clean here and on other Apple Silicon Macs (M1,
+  M2: testers); (4.3) instance, device, queue, semaphores (shared events) and fences made by the
+  Metal backend, MoltenVK not loaded; (4.4) the macOS build and the app without MoltenVK and the
+  Vulkan loader. MoltenVK comes into deps as a binary release: its derivation of these answers
+  from the MTLDevice (KhronosGroup/MoltenVK, Apache-2.0) is read for reference and credited where
+  code is taken.
 
 ## Decisions
 
@@ -751,6 +810,13 @@ Taken by the maintainer on 2026-10-24:
 4. *(Replaced by 5 on 2026-10-25.)* FSR 3.1 on the Metal backend: ported, not dropped.
 
 Taken by the maintainer on 2026-10-25:
+
+6. **How MoltenVK leaves macOS:** the Metal backend answers the Vulkan entry points the shared
+   renderer calls (instance, device, queue, properties, features, formats, synchronization; the
+   per-frame work and the resources already are its own), so MoltenVK and the Vulkan loader leave
+   the macOS build while the Vulkan headers stay the shared code's vocabulary (Vulkan is the
+   backend on the other platforms). Removing Vulkan types from the shared code can follow piece
+   by piece; nothing here blocks it. This replaces step 4's plan (a)–(d) below.
 
 5. **Upscalers by backend:** the Metal backend's upscaler is MetalFX only. FSR 3.1, FSR 4, FSR
    4.1.1 and DLSS belong to the Vulkan backend, the renderer for the other platforms the runtime
