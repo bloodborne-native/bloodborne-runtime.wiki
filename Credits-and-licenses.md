@@ -11,7 +11,7 @@ project it is based on.
   of 0.6 are ported by hand (its renderer was rewritten). It provides the loader, the PS4
   runtime, the renderer extensions, the upscalers, the game-specific fixes and the original
   launcher. Code taken from it keeps its authorship in the git history; what came from which
-  release is in [Upstream](Upstream). From 0.6 (`8185b88`): the renderer fixes, the frame
+  release is in [Upstream](UPSTREAM.md). From 0.6 (`8185b88`): the renderer fixes, the frame
   rate through hooks (`bbport_frame_rate.cpp`, `bbport_guest_code.h`), the game-code hook
   interface (`bbport_guest_code_hooks.h`, after shadPS4's InstallGuestCodeHook in the
   shadp2p/BBSC forks), Laurence's cinematic fixes, the live effects and the SSAO check
@@ -22,8 +22,18 @@ project it is based on.
   the button prompts for the device in use (`bbport_button_prompts.cpp`, `vk_prompt_images.cpp`).
 - [**shadPS4**](https://github.com/shadps4-emu/shadPS4): the video core and shader recompiler
   (GPL-2.0+), and [sirit](https://github.com/shadps4-emu/sirit).
-- **shadp2p** (a shadPS4 fork, GPL-2.0): the network and PSN libraries of the online module
+- **shadp2p** (a shadPS4 fork, GPL-2.0): the network and PSN libraries of the Linux online module
   (`gpu/bbnet`, shadNet), from bbport 0.51.
+- **shadPS4 v0.20.0's network code** ([`529ceb3`](https://github.com/shadps4-emu/shadPS4/tree/529ceb32f5546b820588f194b903cc39d08015fe),
+  GPL-2.0-or-later): the network, NP and shadNet libraries of the macOS online module
+  (`gpu/bbnet20`), unchanged but for three marked changes.
+- [**droogie/bbhost**](https://github.com/droogie/bbhost/tree/566184a74f071166299bb656c4af479e5bbe2771)
+  (GPL-3.0-or-later): the network side of its emulator, adapted as the online module's backend for
+  The Hunter's Dream pool (`gpu/bbnet20/thd`). Its license makes the online module
+  GPL-3.0-or-later (`gpu/bbnet20/LICENSE.GPL-3.0`, also in the app).
+- [**Supermedo/bloodborne_pc**](https://github.com/Supermedo/bloodborne_pc/releases/tag/windows-v1.8.1)
+  (Windows 1.8 and 1.8.1, "Awaken", 2026-10-15): the first to put shadPS4 0.20's network code and
+  bbhost's backend together in a bbport build, which the online module follows.
 
 ## From other forks
 
