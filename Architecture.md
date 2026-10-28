@@ -2,8 +2,8 @@
 `BB_DRAW_CENSUS=1` (`bbport_draw_census.cpp`, a diagnostic, off by default) counts the engine's
 draws at its render boundary (bloodborne-recomp's `annotations/functions.tsv`) against every draw
 that reaches libGnm, and every 5 s prints both, with the busiest return addresses of the draws
-that reach libGnm another way, of the calls of the boundary's methods and of the material classes the
-mesh draw uses.
+that reach libGnm another way, of the calls of the boundary's methods, of the material classes the
+mesh draw uses and of the materials' parameter objects.
 
 
 How the runtime runs Bloodborne (PS4, CUSA03173, update 1.09) on a Mac: what each part does,
