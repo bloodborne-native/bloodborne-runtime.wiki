@@ -3,12 +3,12 @@
 **Documentation**
 
 - [Architecture](Architecture)
-- [Building, running and testing](Building)
-- [Performance](Performance)
-- [Stability](Stability)
+- [Building](Building)
 - [Native renderer](Native-renderer)
 - [Render adapter](Render-adapter)
-- [Local trophies](Trophies)
+- [Performance](Performance)
+- [Stability](Stability)
+- [Trophies](Trophies)
 - [Upstream](Upstream)
 - [Credits and licenses](Credits-and-licenses)
 
