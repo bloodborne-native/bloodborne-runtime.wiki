@@ -1,4 +1,9 @@
 # Architecture
+`BB_DRAW_CENSUS=1` (`bbport_draw_census.cpp`, a diagnostic, off by default) counts the engine's
+draws at its render boundary (bloodborne-recomp's `annotations/functions.tsv`) against every draw
+that reaches libGnm, and every 5 s prints both, with the busiest return addresses of the draws
+that reach libGnm another way.
+
 
 How the runtime runs Bloodborne (PS4, CUSA03173, update 1.09) on a Mac: what each part does,
 where its code is, and the switches that matter when working on it. Building and testing are in
