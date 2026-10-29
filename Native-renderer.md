@@ -29,10 +29,10 @@ steps.
 
 | Step | Progress | State, and the next action |
 |---|---|---|
-| **R5 · native renderer** | 77% `███████████████░░░░░` | N0, N1, N4, N5 and N6 done; N2 under way (the maintainer's focus from 2026-10-29) |
+| **R5 · native renderer** | 80% `████████████████░░░░` | N0, N1, N4, N5 and N6 done; N2 at 60% (N2.3 done: mesh draws from the draw state, opt-in) |
 | N0 · scope | 100% `████████████████████` | Done: where the commands come from and where a frame's time goes |
 | N1 · frame planning | 100% `████████████████████` | Done: clears deferred into the next pass's load action |
-| N2 · shaders from the draw state, then ahead of time | 40% `████████░░░░░░░░░░░░` | 2 of 5 steps: the plan and the inventory ([below](#n2-shaders-from-the-draw-state-then-ahead-of-time)). Next: N2.3, mesh shaders built with bindings for their draw-state slots |
+| N2 · shaders from the draw state, then ahead of time | 60% `████████████░░░░░░░░` | 3 of 5 steps: the plan, the inventory, mesh draws from the draw state (opt-in). Next: the other draw kinds (N2.4) and the shaders ahead of time (N2.5) |
 | N3 · textures as objects | 0% `░░░░░░░░░░░░░░░░░░░░` | After N2. First action: trace where the engine creates and releases textures |
 | N4 · render adapter | 100% `████████████████████` | Done: A0–A6; the renderer records through the [adapter](Render-adapter) |
 | N5 · Metal backend | 100% `████████████████████` | Accepted (the maintainer, 2026-10-29): M1–M4, native Metal the default since 0.9.0 RC 1 |
@@ -241,7 +241,7 @@ the test save, translator, no faults):
 |---|---|---|
 | N2.1 · the plan | 100% `████████████████████` | This section |
 | N2.2 · the inventory | 100% `████████████████████` | The shaders use the user data only to locate their resources (below) |
-| N2.3 · mesh shaders from the draw state | 0% `░░░░░░░░░░░░░░░░░░░░` | Next: mesh draws' shaders built with fixed bindings for their draw-state slots (N6's slot maps), so neither the user-data walk nor its upload is needed for them; measured against today's path |
+| N2.3 · mesh draws from the draw state | 100% `████████████████████` | Done, opt-in (`BB_RENDER_BOUNDARY=flat`): mesh draws' flattened user data from the draw state on the workers and the GPU thread, without the walker; exact, no CPU change measured ([below](#n23s-design-the-flat-buffer-from-the-draw-state)) |
 | N2.4 · the other draw kinds | 0% `░░░░░░░░░░░░░░░░░░░░` | The other draw methods' draws, then the compute passes, render-target passes and Scaleform: each from its own boundary, or left to the packet path |
 | N2.5 · ahead of time | 0% `░░░░░░░░░░░░░░░░░░░░` | The shaders converted once on the player's machine, keyed by the game's shader code, so none is compiled during play |
 
@@ -263,6 +263,54 @@ geometry-shader draws are not prepared by the workers and not counted):
 
 So a shader rebuilt with fixed bindings for the draw-state slots its resources come from (N6's
 slot maps) needs no user data at all: neither the walk nor the upload.
+
+### N2.3's design: the flat buffer from the draw state
+
+Where the cost is: for every stage of every draw, the draw-preparation worker runs the shader's
+SRT walker (`Info::RefreshFlatBuf`, `RunSrtProgram`: about a quarter of the workers' time), which
+follows the PS4 user data through the game's memory and writes each resource's sharp into the
+flattened user data. Everything after reads that buffer: the shader's specialization (which
+permutation the draw uses), `PrepareResources` (the sharps the GPU thread binds) and the shader
+itself.
+
+The change: for a mesh draw whose shader programs have complete slot maps (each resource from
+exactly one draw-state slot), the worker writes the sharps from the engine's draw state into the
+flattened buffer at the offsets the shader recompiler recorded (`sharp_idx`), after the
+user-data registers, and does not run the walker. What reads the buffer is unchanged.
+
+The steps:
+
+1. **The worker knows its draw's record.** It already reads every packet of the submission
+   (`ForEachPacket`); it notes the render boundary's NOP tag before a draw, as the packet reader
+   does, and looks the record up.
+2. **Slot maps the workers can read.** They are learned on the GPU thread; a program's map is
+   frozen once every resource has one slot and has kept it over a number of draws, and published
+   to the workers.
+3. **The flat buffer from the draw state**, behind `BB_RENDER_BOUNDARY=flat`; `flat-check` also
+   runs the walker and compares the two buffers (the check that mesh mode's "0 differing" was).
+4. **Measured** against today's path in alternating runs: the workers' CPU time, the draws they
+   prepare, frame time. Draws without a record or a frozen map keep the walker.
+
+**What it gave** (Cathedral Ward, M3 Pro, the recompiled library):
+
+- **Exact:** `flat-check` compared 42,154,935 sharps filled from the draw state with the walker's,
+  0 differing. A plan keeps every candidate slot of a resource (slots that held the same sharp in
+  every draw it was learnt from, as the engine's default samplers do) and is used only while the
+  candidates still agree, so the right slot is always among them.
+- **Coverage:** 61% of the shader stages of prepared draws (every mesh draw's vertex and pixel
+  stage with a plan: 139 programs); the other draw kinds keep the walker (N2.4).
+- **Both threads:** the GPU thread checks a prepared draw by computing its flattened user data
+  again, so it also fills the stages the worker filled, from the draw's record (`GpuFlat`), instead
+  of walking: 3,725,047 of 3,725,047 such stages in a run. Without it the zeros the fill leaves
+  between sharps failed the comparison and the GPU thread prepared those draws itself (92–129
+  frames over 40 ms a run against about 35).
+- **No CPU change measured:** three alternating pairs, `flat` against `observe`, 430% against 424%,
+  within the runs' spread. What does cost is the observer itself: with either mode the game takes
+  about 425%, against about 345% without the render boundary; its hooks on every engine draw call
+  must become cheap before drawing from the engine can be the default.
+
+N2.3's worth is the step N2.5 needs: mesh shaders' resources come from the draw state, not from
+the PS4 user data.
 
 ### What N2 builds on
 
