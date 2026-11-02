@@ -10,6 +10,7 @@ Player guides (installation, game files, settings, mods, troubleshooting) are in
   play, hooks in the game's code, the renderer, settings and the menu.
 - [Building, running and testing](Building): build, environment, test runs, measuring,
   diagnostics.
+- [The PS4 layers](PS4-layers): what stands in for a PS4 in this repository, and what is left.
 - [Performance](Performance): what a frame costs on a Mac, what helped and what did not.
 - [Stability](Stability): crashes and corruption fixed and still open, and how to investigate.
 - [Native renderer](Native-renderer): milestone R5, drawing with each platform's own GPU API:
